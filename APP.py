@@ -41,7 +41,8 @@ def delete_user(user_id):
 
 @app.route("/employees", methods=["GET"])
 def get_employees():
-    employees = get_employees()
+    from repository import get_all_employees
+    employees = get_all_employees()
     return jsonify([{
         "id": e.id,
         "name": e.name,
@@ -51,6 +52,7 @@ def get_employees():
 
 @app.route("/employees", methods=["POST"])
 def add_employee():
+    from repository import create_employee
     data = request.json
     emp = create_employee(
         data["name"],
