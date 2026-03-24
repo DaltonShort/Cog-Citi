@@ -1,6 +1,4 @@
 from flask import Flask, jsonify, request
-from repository import get_all_employees, create_employee
-
 app = Flask(__name__)
 
 users = [
@@ -43,7 +41,7 @@ def delete_user(user_id):
 
 @app.route("/employees", methods=["GET"])
 def get_employees():
-    employees = get_all_employees()
+    employees = get_employees()
     return jsonify([{
         "id": e.id,
         "name": e.name,
