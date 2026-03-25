@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
-import { getTeam } from '../services/apiService';
-import CardList from '../components/CardList';
+import { getTeam } from '../../services/apiService';
+import TeamCard from './components/TeamCard';
+import CardList from '../../components/CardList';
 
 const About = () => {
   const [team, setTeam] = useState([]);
@@ -26,12 +27,7 @@ const About = () => {
       <h3>Team</h3>
       <CardList
         items={team}
-        renderItem={(member) => (
-          <>
-            <p>{member.role}</p>
-            <p>{member.bio}</p>
-          </>
-        )}
+        renderItem={(member) => <TeamCard member={member} />}
       />
     </section>
   );
