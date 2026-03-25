@@ -2,17 +2,25 @@ import { useState } from 'react';
 import LoginForm from './LoginForm';
 import RegistrationForm from './RegistrationForm';
 
-const AuthContainer = ({ users, onLogin, onRegister }) => {
+const AuthContainer = ({ onLogin, onRegister }) => {
   const [isLoginMode, setIsLoginMode] = useState(true);
 
-  const handleLoginSuccess = (user) => {
-    onLogin(user);
+  const handleLoginSuccess = async (credentials) => {
+    try {
+      await onLogin(credentials);
+    } catch (error) {
+      throw error; // Re-throw to be handled by LoginForm
+    }
   };
 
-  const handleRegistrationSuccess = (user) => {
-    onRegister(user);
-    // Switch to login mode after successful registration
-    setIsLoginMode(true);
+  const handleRegistrationSuccess = async (userData) => {
+    try {
+      await onRegister(userData);
+      // Switch to login mode after successful registration
+      setIsLoginMode(true);
+    } catch (error) {
+      throw error; // Re-throw to be handled by RegistrationForm
+    }
   };
 
   return (
@@ -29,7 +37,6 @@ const AuthContainer = ({ users, onLogin, onRegister }) => {
 
       {isLoginMode ? (
         <LoginForm
-          users={users}
           onLogin={handleLoginSuccess}
         />
       ) : (

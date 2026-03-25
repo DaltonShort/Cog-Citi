@@ -9,6 +9,7 @@ const RegistrationForm = ({ onRegister }) => {
   });
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -32,12 +33,16 @@ const RegistrationForm = ({ onRegister }) => {
     return null;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
+    setSuccess('');
 
     const validationError = validateForm();
     if (validationError) {
       setError(validationError);
+      setLoading(false);
       return;
     }
 
@@ -48,16 +53,18 @@ const RegistrationForm = ({ onRegister }) => {
         accountType: form.accountType
       };
 
-      const registeredUser = onRegister(newUser);
-      setSuccess(`Account created successfully! Welcome, ${registeredUser.username}!`);
+      await onRegister(newUser);
+      setSuccess('Account created successfully! You can now log in.');
       setForm({
         username: '',
         password: '',
         confirmPassword: '',
         accountType: 'user'
       });
-    } catch (err) {
-      setError(err.message);
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
   };
 
@@ -73,6 +80,7 @@ const RegistrationForm = ({ onRegister }) => {
           required
           placeholder="Choose a username"
           autoComplete="username"
+          disabled={loading}
         />
       </label>
 
@@ -83,6 +91,7 @@ const RegistrationForm = ({ onRegister }) => {
           value={form.accountType}
           onChange={handleChange}
           style={{ width: '100%', padding: '0.5rem', border: '1px solid #cbd5e1', borderRadius: '0.45rem' }}
+          disabled={loading}
         >
           <option value="user">Regular User</option>
           <option value="admin">Administrator</option>
@@ -99,6 +108,7 @@ const RegistrationForm = ({ onRegister }) => {
           required
           placeholder="Create a password"
           autoComplete="new-password"
+          disabled={loading}
         />
       </label>
 
@@ -112,13 +122,16 @@ const RegistrationForm = ({ onRegister }) => {
           required
           placeholder="Confirm your password"
           autoComplete="new-password"
+          disabled={loading}
         />
       </label>
 
       {error && <p style={{ color: '#dc2626', marginTop: '-0.5rem', marginBottom: '0.8rem' }}>{error}</p>}
       {success && <p style={{ color: '#0f766e', marginTop: '-0.5rem', marginBottom: '0.8rem' }}>{success}</p>}
 
-      <button type="submit">Create Account</button>
+      <button type="submit" disabled={loading}>
+        {loading ? 'Creating Account...' : 'Create Account'}
+      </button>
 
       <p style={{ fontSize: '0.8rem', color: '#666', marginTop: '1rem', textAlign: 'center' }}>
         Password must be at least 6 characters long.

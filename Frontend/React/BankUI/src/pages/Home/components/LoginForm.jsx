@@ -1,33 +1,28 @@
 import { useState } from 'react';
 
-const LoginForm = ({ users, onLogin }) => {
+const LoginForm = ({ onLogin }) => {
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
+  const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
     setError('');
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
+    setLoading(true);
+    setError('');
 
-    // Find user by username
-    const user = users.find(u => u.username.toLowerCase() === form.username.toLowerCase());
-
-    if (!user) {
-      setError('Username not found. Please check your username or create a new account.');
-      return;
+    try {
+      await onLogin(form);
+      setForm({ username: '', password: '' });
+    } catch (error) {
+      setError(error.message);
+    } finally {
+      setLoading(false);
     }
-
-    if (user.password !== form.password) {
-      setError('Incorrect password. Please try again.');
-      return;
-    }
-
-    // Login successful
-    onLogin(user);
-    setForm({ username: '', password: '' });
   };
 
   return (
@@ -42,6 +37,7 @@ const LoginForm = ({ users, onLogin }) => {
           required
           placeholder="Enter username"
           autoComplete="username"
+          disabled={loading}
         />
       </label>
       <label>
@@ -54,10 +50,13 @@ const LoginForm = ({ users, onLogin }) => {
           required
           placeholder="Enter password"
           autoComplete="current-password"
+          disabled={loading}
         />
       </label>
       {error && <p style={{ color: '#dc2626', marginTop: '-0.5rem', marginBottom: '0.8rem' }}>{error}</p>}
-      <button type="submit">Login</button>
+      <button type="submit" disabled={loading}>
+        {loading ? 'Logging in...' : 'Login'}
+      </button>
     </form>
   );
 };

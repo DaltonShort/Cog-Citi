@@ -1,25 +1,32 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getAccounts, getTransactions } from '../../services/apiService';
+import { authAPI, userAPI } from '../../services/authService';
 import AuthContainer from './components/AuthContainer';
 import DashboardContent from './components/DashboardContent';
+import AdminPanel from './components/AdminPanel';
 
 const Home = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUser, setCurrentUser] = useState(null); // Will store user object
+  const [currentUser, setCurrentUser] = useState(null);
   const [accounts, setAccounts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
+  const [showAdminPanel, setShowAdminPanel] = useState(false);
 
-  // User management state - in production, this would be in a context or backend
-  const [users, setUsers] = useState([
-    {
-      id: 1,
-      username: 'Dalton',
-      password: '123',
-      accountType: 'admin',
-      createdAt: new Date().toISOString()
-    }
-  ]);
+  // Check for existing authentication on mount
+  useEffect(() => {
+    const checkAuth = () => {
+      if (authAPI.isAuthenticated()) {
+        // In a real app, you'd validate the token with the server
+        // For now, we'll assume it's valid if it exists
+        setIsLoggedIn(true);
+        // Note: In production, you'd decode the JWT to get user info
+        // For this demo, we'll load data and assume user is authenticated
+      }
+    };
+
+    checkAuth();
+  }, []);
 
   // Load dashboard data only after login
   useEffect(() => {
@@ -46,43 +53,54 @@ const Home = () => {
     [accounts]
   );
 
-  const handleLogin = (user) => {
-    setCurrentUser(user);
-    setIsLoggedIn(true);
+  const handleLogin = async (credentials) => {
+    try {
+      const response = await authAPI.login(credentials);
+      setCurrentUser(response.user);
+      setIsLoggedIn(true);
+    } catch (error) {
+      throw error; // Re-throw to be handled by the form
+    }
   };
 
   const handleLogout = () => {
+    authAPI.logout();
     setIsLoggedIn(false);
     setCurrentUser(null);
     setAccounts([]);
     setTransactions([]);
+    setShowAdminPanel(false);
   };
 
-  const handleRegister = (newUser) => {
-    // Check if username already exists
-    const existingUser = users.find(u => u.username.toLowerCase() === newUser.username.toLowerCase());
-    if (existingUser) {
-      throw new Error('Username already exists');
+  const handleRegister = async (userData) => {
+    try {
+      await authAPI.register(userData);
+    } catch (error) {
+      throw error; // Re-throw to be handled by the form
     }
+  };
 
-    // Create new user
-    const user = {
-      id: users.length + 1,
-      ...newUser,
-      createdAt: new Date().toISOString()
-    };
-
-    setUsers(prev => [...prev, user]);
-    return user;
+  const toggleAdminPanel = () => {
+    setShowAdminPanel(!showAdminPanel);
   };
 
   // Show auth forms if not logged in
   if (!isLoggedIn) {
     return (
       <AuthContainer
-        users={users}
         onLogin={handleLogin}
         onRegister={handleRegister}
+      />
+    );
+  }
+
+  // Show admin panel if admin user has it open
+  if (showAdminPanel && currentUser?.accountType === 'admin') {
+    return (
+      <AdminPanel
+        currentUser={currentUser}
+        onBack={() => setShowAdminPanel(false)}
+        onLogout={handleLogout}
       />
     );
   }
@@ -96,6 +114,7 @@ const Home = () => {
       accounts={accounts}
       transactions={transactions}
       onLogout={handleLogout}
+      onAdminPanel={currentUser?.accountType === 'admin' ? toggleAdminPanel : null}
     />
   );
 };

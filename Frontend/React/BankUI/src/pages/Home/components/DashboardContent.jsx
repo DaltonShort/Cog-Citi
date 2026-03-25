@@ -10,6 +10,7 @@ const DashboardContent = ({
   accounts,
   transactions,
   onLogout,
+  onAdminPanel,
 }) => {
   if (loading) return <p>Loading dashboard data...</p>;
 
@@ -19,7 +20,23 @@ const DashboardContent = ({
     <section>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1rem' }}>
         <h2>Dashboard</h2>
-        <div>
+        <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+          {isAdmin && onAdminPanel && (
+            <button
+              onClick={onAdminPanel}
+              style={{
+                padding: '0.4rem 0.8rem',
+                fontSize: '0.9rem',
+                background: '#f59e0b',
+                color: '#fff',
+                border: 'none',
+                borderRadius: '0.3rem',
+                cursor: 'pointer'
+              }}
+            >
+              Admin Panel
+            </button>
+          )}
           <span style={{ marginRight: '1rem' }}>
             Welcome, <strong>{currentUser?.username}</strong>!
             {isAdmin && <span style={{ marginLeft: '0.5rem', color: '#1e3a8a', fontSize: '0.8rem' }}>(Admin)</span>}
@@ -34,7 +51,7 @@ const DashboardContent = ({
       {isAdmin && (
         <div className="card" style={{ background: '#f0f9ff', borderColor: '#0ea5e9', marginBottom: '1rem' }}>
           <p style={{ margin: 0, color: '#0c4a6e' }}>
-            <strong>Admin Access:</strong> You have administrative privileges. Future features will be available here.
+            <strong>Admin Access:</strong> You have administrative privileges. Use the Admin Panel to manage users.
           </p>
         </div>
       )}
