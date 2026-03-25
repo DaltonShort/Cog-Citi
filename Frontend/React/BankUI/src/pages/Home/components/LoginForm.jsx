@@ -1,6 +1,6 @@
 import { useState } from 'react';
 
-const LoginForm = ({ onLogin, onLoginError }) => {
+const LoginForm = ({ users, onLogin }) => {
   const [form, setForm] = useState({ username: '', password: '' });
   const [error, setError] = useState('');
 
@@ -11,56 +11,54 @@ const LoginForm = ({ onLogin, onLoginError }) => {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    
-    // Hardcoded test credentials
-    const validUsername = 'Dalton';
-    const validPassword = '123';
 
-    if (form.username === validUsername && form.password === validPassword) {
-      onLogin(form.username);
-      setForm({ username: '', password: '' });
-    } else {
-      setError('Invalid username or password. Try: Dalton / 123');
-      onLoginError && onLoginError();
+    // Find user by username
+    const user = users.find(u => u.username.toLowerCase() === form.username.toLowerCase());
+
+    if (!user) {
+      setError('Username not found. Please check your username or create a new account.');
+      return;
     }
+
+    if (user.password !== form.password) {
+      setError('Incorrect password. Please try again.');
+      return;
+    }
+
+    // Login successful
+    onLogin(user);
+    setForm({ username: '', password: '' });
   };
 
   return (
-    <section>
-      <h2>Login</h2>
-      <p>Please login to access your banking dashboard.</p>
-      
-      <form onSubmit={handleSubmit} className="card" style={{ maxWidth: '400px', margin: '0 auto' }}>
-        <label>
-          Username
-          <input 
-            name="username" 
-            type="text"
-            value={form.username} 
-            onChange={handleChange} 
-            required 
-            placeholder="Enter username"
-          />
-        </label>
-        <label>
-          Password
-          <input 
-            name="password" 
-            type="password"
-            value={form.password} 
-            onChange={handleChange} 
-            required 
-            placeholder="Enter password"
-          />
-        </label>
-        {error && <p style={{ color: '#dc2626', marginTop: '-0.5rem', marginBottom: '0.8rem' }}>{error}</p>}
-        <button type="submit">Login</button>
-      </form>
-
-      <p style={{ textAlign: 'center', fontSize: '0.85rem', color: '#666' }}>
-        Test credentials: Username <strong>Dalton</strong>, Password <strong>123</strong>
-      </p>
-    </section>
+    <form onSubmit={handleSubmit} className="card" style={{ maxWidth: '400px', margin: '0 auto' }}>
+      <label>
+        Username
+        <input
+          name="username"
+          type="text"
+          value={form.username}
+          onChange={handleChange}
+          required
+          placeholder="Enter username"
+          autoComplete="username"
+        />
+      </label>
+      <label>
+        Password
+        <input
+          name="password"
+          type="password"
+          value={form.password}
+          onChange={handleChange}
+          required
+          placeholder="Enter password"
+          autoComplete="current-password"
+        />
+      </label>
+      {error && <p style={{ color: '#dc2626', marginTop: '-0.5rem', marginBottom: '0.8rem' }}>{error}</p>}
+      <button type="submit">Login</button>
+    </form>
   );
 };
 

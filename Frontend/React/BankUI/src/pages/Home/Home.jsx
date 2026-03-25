@@ -1,14 +1,25 @@
 import { useEffect, useMemo, useState } from 'react';
 import { getAccounts, getTransactions } from '../../services/apiService';
-import LoginForm from './components/LoginForm';
+import AuthContainer from './components/AuthContainer';
 import DashboardContent from './components/DashboardContent';
 
 const Home = () => {
   const [isLoggedIn, setIsLoggedIn] = useState(false);
-  const [currentUser, setCurrentUser] = useState('');
+  const [currentUser, setCurrentUser] = useState(null); // Will store user object
   const [accounts, setAccounts] = useState([]);
   const [transactions, setTransactions] = useState([]);
   const [loading, setLoading] = useState(false);
+
+  // User management state - in production, this would be in a context or backend
+  const [users, setUsers] = useState([
+    {
+      id: 1,
+      username: 'Dalton',
+      password: '123',
+      accountType: 'admin',
+      createdAt: new Date().toISOString()
+    }
+  ]);
 
   // Load dashboard data only after login
   useEffect(() => {
@@ -35,26 +46,50 @@ const Home = () => {
     [accounts]
   );
 
-  const handleLogin = (username) => {
-    setCurrentUser(username);
+  const handleLogin = (user) => {
+    setCurrentUser(user);
     setIsLoggedIn(true);
   };
 
   const handleLogout = () => {
     setIsLoggedIn(false);
-    setCurrentUser('');
+    setCurrentUser(null);
     setAccounts([]);
     setTransactions([]);
   };
 
-  // Show login form if not logged in
+  const handleRegister = (newUser) => {
+    // Check if username already exists
+    const existingUser = users.find(u => u.username.toLowerCase() === newUser.username.toLowerCase());
+    if (existingUser) {
+      throw new Error('Username already exists');
+    }
+
+    // Create new user
+    const user = {
+      id: users.length + 1,
+      ...newUser,
+      createdAt: new Date().toISOString()
+    };
+
+    setUsers(prev => [...prev, user]);
+    return user;
+  };
+
+  // Show auth forms if not logged in
   if (!isLoggedIn) {
-    return <LoginForm onLogin={handleLogin} />;
+    return (
+      <AuthContainer
+        users={users}
+        onLogin={handleLogin}
+        onRegister={handleRegister}
+      />
+    );
   }
 
   // Show dashboard if logged in
   return (
-    <DashboardContent 
+    <DashboardContent
       currentUser={currentUser}
       loading={loading}
       totalBalance={totalBalance}
