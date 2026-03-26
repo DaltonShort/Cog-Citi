@@ -1,4 +1,4 @@
-const API_BASE_URL = 'http://localhost:3003/api';
+const API_BASE_URL = 'http://localhost:3001/api';
 
 // Helper function to get auth token from localStorage
 const getAuthToken = () => localStorage.getItem('authToken');
